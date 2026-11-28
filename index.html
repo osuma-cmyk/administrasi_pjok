@@ -1,0 +1,1730 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>PJOK Studio - Penyusun TP & ATP Kurikulum Merdeka</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        sport: {
+                            50: '#ecfdf5',
+                            100: '#d1fae5',
+                            500: '#10b981',
+                            600: '#059669',
+                            700: '#047857',
+                            900: '#064e3b',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom scrollbar for mobile feel */
+        ::-webkit-scrollbar {
+            width: 4px;
+            height: 4px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        body {
+            background-color: #f1f5f9;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* Smooth transitions */
+        .tab-content {
+            transition: opacity 0.2s ease-in-out;
+        }
+        @keyframes pulse-ring {
+            0% { transform: scale(0.8); opacity: 0.5; }
+            100% { transform: scale(1.3); opacity: 0; }
+        }
+        .animate-pulse-ring {
+            animation: pulse-ring 1.5s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+        }
+
+        /* PRINT STYLES FOR OFFICIAL CURRICULUM DOCUMENT */
+        @media print {
+            body {
+                background-color: #ffffff !important;
+                display: block !important;
+            }
+            #app-shell, #auth-screen, #loading-overlay, #snackbar, #info-modal, #profile-modal {
+                display: none !important;
+            }
+            #print-area {
+                display: block !important;
+                width: 100% !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                color: #000000 !important;
+                font-family: 'Times New Roman', Times, serif !important;
+            }
+            @page {
+                size: A4 portrait;
+                margin: 1.5cm;
+            }
+            table {
+                border-collapse: collapse !important;
+                width: 100% !important;
+            }
+            th, td {
+                border: 1px solid #000000 !important;
+                padding: 6px 8px !important;
+                font-size: 11pt !important;
+                vertical-align: top !important;
+            }
+            th {
+                background-color: #e2e8f0 !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased flex justify-center min-h-screen">
+
+    <!-- AUTHENTICATION SCREEN (LOGIN / SIGN UP) -->
+    <div id="auth-screen" class="w-full max-w-md bg-white min-h-screen shadow-2xl relative flex flex-col justify-between p-6 border-x border-slate-200 z-40">
+        <div class="pt-6 space-y-6">
+            <!-- Brand Header -->
+            <div class="flex flex-col items-center text-center space-y-2">
+                <div class="bg-gradient-to-br from-sport-600 to-emerald-500 p-4 rounded-3xl shadow-lg shadow-emerald-500/30 text-white">
+                    <i data-lucide="activity" class="w-9 h-9"></i>
+                </div>
+                <h1 class="font-display font-extrabold text-2xl text-slate-800 tracking-tight">PJOK Studio</h1>
+                <p class="text-xs text-slate-500 max-w-xs">Platform Penyusun Perangkat Ajar Kurikulum Merdeka (CP, TP & ATP) Khusus Guru PJOK</p>
+            </div>
+
+            <!-- Auth Mode Switcher -->
+            <div class="bg-slate-100 p-1 rounded-2xl grid grid-cols-2">
+                <button type="button" id="tab-login" onclick="switchAuthMode('login')" class="py-2 text-xs font-bold rounded-xl bg-white text-sport-700 shadow-xs transition">
+                    Masuk (Sign In)
+                </button>
+                <button type="button" id="tab-register" onclick="switchAuthMode('register')" class="py-2 text-xs font-semibold rounded-xl text-slate-500 hover:text-slate-700 transition">
+                    Daftar Akun Baru
+                </button>
+            </div>
+
+            <!-- Auth Form -->
+            <form id="auth-form" onsubmit="handleAuthSubmit(event)" class="space-y-3.5">
+                <!-- Fields for Register Only -->
+                <div id="register-fields" class="hidden space-y-3.5">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Lengkap & Gelar Guru</label>
+                        <input type="text" id="auth-nama" placeholder="Contoh: Budi Santoso, S.Pd." class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-xs rounded-xl px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-sport-500">
+                    </div>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">NIP / NUPTK</label>
+                            <input type="text" id="auth-nip" placeholder="19880512..." class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-xs rounded-xl px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-sport-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Jenjang</label>
+                            <select id="auth-jenjang" class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-xs rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-sport-500">
+                                <option value="SD/MI">SD / MI</option>
+                                <option value="SMP/MTs" selected>SMP / MTs</option>
+                                <option value="SMA/SMK/MA">SMA / SMK / MA</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Satuan Pendidikan / Sekolah</label>
+                        <input type="text" id="auth-sekolah" placeholder="Contoh: SMP Negeri 1 Nusantara" class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-xs rounded-xl px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-sport-500">
+                    </div>
+                </div>
+
+                <!-- Common Email & Password -->
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Email Guru / Akun belajar.id</label>
+                    <input type="email" id="auth-email" required placeholder="guru.pjok@belajar.id" class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-xs rounded-xl px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-sport-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Kata Sandi</label>
+                    <input type="password" id="auth-password" required placeholder="Minimal 6 karakter" class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-xs rounded-xl px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-sport-500">
+                </div>
+
+                <button type="submit" id="auth-submit-btn" class="w-full bg-gradient-to-r from-sport-600 to-emerald-500 hover:from-sport-700 hover:to-emerald-600 text-white font-display font-bold text-sm py-3 rounded-xl shadow-lg shadow-emerald-500/25 transition active:scale-[0.98] mt-2">
+                    Masuk ke Aplikasi
+                </button>
+            </form>
+
+            <!-- Divider -->
+            <div class="relative flex py-1 items-center">
+                <div class="grow border-t border-slate-200"></div>
+                <span class="shrink mx-3 text-[11px] text-slate-400 font-medium">atau akses cepat</span>
+                <div class="grow border-t border-slate-200"></div>
+            </div>
+
+            <!-- Quick Guest / Demo Teacher Sign In -->
+            <button type="button" onclick="quickDemoLogin()" class="w-full bg-slate-800 hover:bg-slate-900 text-white font-semibold text-xs py-3 px-4 rounded-xl flex items-center justify-center gap-2 transition active:scale-[0.98]">
+                <i data-lucide="user-check" class="w-4 h-4 text-emerald-400"></i>
+                <span>Masuk Instan sebagai Guru Tamu</span>
+            </button>
+        </div>
+
+        <p class="text-center text-[11px] text-slate-400 pb-2">
+            Mendukung Dokumen Cetak Resmi Kurikulum Merdeka
+        </p>
+    </div>
+
+    <!-- Mobile App Container (Simulates Android Screen on Desktop, Fullscreen on Mobile) -->
+    <div id="app-shell" class="hidden w-full max-w-md bg-slate-50 min-h-screen shadow-2xl relative flex flex-col overflow-hidden border-x border-slate-200">
+        
+        <!-- Android Top App Bar -->
+        <header class="bg-gradient-to-r from-sport-700 to-emerald-600 text-white pt-4 pb-5 px-5 rounded-b-3xl shadow-md z-10 sticky top-0">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="bg-white/20 p-2 rounded-2xl backdrop-blur-sm">
+                        <i data-lucide="activity" class="w-6 h-6 text-white"></i>
+                    </div>
+                    <div>
+                        <h1 class="font-display font-bold text-lg leading-tight tracking-tight">PJOK Studio</h1>
+                        <p id="header-teacher-name" class="text-xs text-emerald-100 font-medium truncate max-w-[180px]">Asisten CP • TP • ATP Kurmer</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-1">
+                    <button onclick="openProfileModal()" class="p-2 rounded-full hover:bg-white/10 transition active:scale-95" aria-label="Profil Guru">
+                        <i data-lucide="user-circle" class="w-5 h-5 text-white"></i>
+                    </button>
+                    <button onclick="showInfoModal()" class="p-2 rounded-full hover:bg-white/10 transition active:scale-95" aria-label="Informasi Aplikasi">
+                        <i data-lucide="info" class="w-5 h-5 text-white"></i>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Scrollable Viewport -->
+        <main id="main-content" class="flex-1 overflow-y-auto px-4 pt-4 pb-24 space-y-5">
+            
+            <!-- TAB 1: ANALISIS & INPUT CP -->
+            <section id="view-input" class="tab-content space-y-4">
+                
+                <!-- Welcome / Coach Tip Card -->
+                <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 flex items-start gap-3">
+                    <div class="bg-amber-100 text-amber-600 p-2 rounded-xl shrink-0 mt-0.5">
+                        <i data-lucide="sparkles" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h2 id="welcome-greeting" class="font-display font-bold text-sm text-slate-800">Salam Olahraga, Rekan Guru!</h2>
+                        <p class="text-xs text-slate-500 mt-0.5 leading-relaxed">
+                            Atur target alokasi JP dan pilih Capaian Pembelajaran (CP) PJOK, lalu sistem akan menyusun TP dan ATP siap cetak.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Form Card -->
+                <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 space-y-4">
+                    
+                    <!-- Fase & Kelas Selection -->
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Pilih Fase</label>
+                            <select id="select-fase" onchange="loadPresetCP()" class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-sm rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-sport-500 font-medium">
+                                <option value="Fase A">Fase A (Kelas 1-2 SD)</option>
+                                <option value="Fase B">Fase B (Kelas 3-4 SD)</option>
+                                <option value="Fase C">Fase C (Kelas 5-6 SD)</option>
+                                <option value="Fase D" selected>Fase D (Kelas 7-9 SMP)</option>
+                                <option value="Fase E">Fase E (Kelas 10 SMA/K)</option>
+                                <option value="Fase F">Fase F (Kelas 11-12 SMA/K)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Target Kelas</label>
+                            <select id="select-kelas" class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-sm rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-sport-500 font-medium">
+                                <option value="Kelas 7">Kelas 7</option>
+                                <option value="Kelas 8">Kelas 8</option>
+                                <option value="Kelas 9">Kelas 9</option>
+                                <option value="Semua Kelas di Fase">Semua Kelas di Fase</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Elemen PJOK Selection -->
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1.5">Elemen CP PJOK (BSKAP 032/H/KR/2024)</label>
+                        <select id="select-elemen" onchange="loadPresetCP()" class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-sm rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-sport-500 font-medium">
+                            <option value="Terampil Bergerak">1. Terampil Bergerak</option>
+                            <option value="Belajar melalui Gerak">2. Belajar melalui Gerak</option>
+                            <option value="Bergaya Hidup Aktif">3. Bergaya Hidup Aktif</option>
+                            <option value="Memilih Hidup yang Menyehatkan">4. Memilih Hidup yang Menyehatkan</option>
+                        </select>
+                    </div>
+
+                    <!-- Custom Alokasi Jam Pelajaran (JP) Input -->
+                    <div class="bg-emerald-50/70 border border-emerald-200/80 p-3 rounded-xl space-y-2">
+                        <div class="flex items-center justify-between">
+                            <label for="input-target-jp" class="text-xs font-bold text-emerald-900 flex items-center gap-1.5">
+                                <i data-lucide="clock" class="w-3.5 h-3.5 text-emerald-600"></i>
+                                Target Alokasi Waktu (JP)
+                            </label>
+                            <span class="text-[10px] font-semibold bg-white text-emerald-700 px-2 py-0.5 rounded-md border border-emerald-200">Sesuai Kebutuhan</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <div>
+                                <div class="relative">
+                                    <input type="number" id="input-target-jp" min="2" max="200" value="18" class="w-full bg-white border border-emerald-200 text-slate-800 text-sm font-bold rounded-xl pl-3 pr-10 py-2 focus:outline-none focus:ring-2 focus:ring-sport-500">
+                                    <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">JP</span>
+                                </div>
+                            </div>
+                            <div>
+                                <select id="select-periode" class="w-full bg-white border border-emerald-200 text-slate-700 text-xs font-semibold rounded-xl px-2.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-sport-500">
+                                    <option value="Semester Ganjil">Semester Ganjil</option>
+                                    <option value="Semester Genap">Semester Genap</option>
+                                    <option value="1 Tahun Ajaran">1 Tahun Ajaran</option>
+                                    <option value="1 Modul / Unit">1 Modul / Unit</option>
+                                </select>
+                            </div>
+                        </div>
+                        <p class="text-[11px] text-emerald-700/80">Sistem akan membagi total JP secara proporsional ke dalam alur TP (dan dapat Anda ubah manual nanti).</p>
+                    </div>
+
+                    <!-- CP Textarea -->
+                    <div>
+                        <div class="flex justify-between items-center mb-1.5">
+                            <label class="block text-xs font-semibold text-slate-600">Teks Capaian Pembelajaran (CP)</label>
+                            <button type="button" onclick="loadPresetCP(true)" class="text-[11px] font-semibold text-sport-600 hover:text-sport-700 flex items-center gap-1">
+                                <i data-lucide="rotate-ccw" class="w-3 h-3"></i> Muat Contoh CP
+                            </button>
+                        </div>
+                        <textarea id="input-cp" rows="4" class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-xs leading-relaxed rounded-xl p-3 focus:outline-none focus:ring-2 focus:ring-sport-500" placeholder="Tempelkan rumusan Capaian Pembelajaran (CP) PJOK di sini..."></textarea>
+                    </div>
+
+                    <!-- Konteks Sekolah / Sarpras (Opsional) -->
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1.5">Konteks Sekolah / Fokus Materi (Opsional)</label>
+                        <input type="text" id="input-konteks" placeholder="Contoh: Fokus permainan bola besar, atletik, lapangan terbatas..." class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-xs rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-sport-500">
+                    </div>
+
+                    <!-- Generate Button -->
+                    <button id="btn-generate" onclick="generateAnalysis()" class="w-full bg-gradient-to-r from-sport-600 to-emerald-500 hover:from-sport-700 hover:to-emerald-600 text-white font-display font-bold text-sm py-3.5 px-4 rounded-xl shadow-lg shadow-emerald-500/30 flex items-center justify-center gap-2 transition active:scale-[0.98]">
+                        <i data-lucide="cpu" class="w-5 h-5"></i>
+                        <span>Analisis CP & Susun TP - ATP</span>
+                    </button>
+                </div>
+
+                <!-- Saved History Quick Access -->
+                <div id="history-section" class="hidden space-y-2">
+                    <h3 class="text-xs font-bold text-slate-500 uppercase tracking-wider px-1">Riwayat Tersimpan</h3>
+                    <div id="history-list" class="space-y-2"></div>
+                </div>
+
+            </section>
+
+            <!-- TAB 2: HASIL ANALISIS & TP -->
+            <section id="view-tp" class="tab-content hidden space-y-4">
+                <div id="tp-empty-state" class="bg-white p-8 rounded-2xl text-center border border-slate-100 space-y-3">
+                    <div class="w-14 h-14 bg-slate-100 text-slate-400 rounded-full flex items-center justify-center mx-auto">
+                        <i data-lucide="target" class="w-7 h-7"></i>
+                    </div>
+                    <h3 class="font-display font-bold text-slate-700 text-base">Belum Ada Analisis TP</h3>
+                    <p class="text-xs text-slate-500">Silakan masukkan Capaian Pembelajaran pada tab <b>Analisis CP</b> terlebih dahulu.</p>
+                    <button onclick="switchTab('input')" class="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-white bg-sport-600 px-4 py-2 rounded-xl">
+                        Mulai Analisis <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                    </button>
+                </div>
+
+                <div id="tp-content-container" class="hidden space-y-4">
+                    <!-- Badge Info -->
+                    <div class="flex items-center justify-between bg-emerald-50 border border-emerald-200 px-3.5 py-2.5 rounded-xl">
+                        <div>
+                            <span id="badge-fase-elemen" class="text-xs font-bold text-emerald-800 block">Fase D • Terampil Bergerak</span>
+                            <span id="badge-kelas" class="text-[11px] text-emerald-600">Target: Kelas 7</span>
+                        </div>
+                        <button onclick="saveToHistory()" class="bg-white text-emerald-700 border border-emerald-200 px-2.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1 shadow-sm active:scale-95">
+                            <i data-lucide="bookmark" class="w-3.5 h-3.5"></i> Simpan
+                        </button>
+                    </div>
+
+                    <!-- Bedah CP: Kompetensi & Lingkup Materi -->
+                    <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 space-y-3">
+                        <h3 class="font-display font-bold text-sm text-slate-800 flex items-center gap-2">
+                            <i data-lucide="microscope" class="w-4 h-4 text-sport-600"></i>
+                            Hasil Bedah Capaian Pembelajaran
+                        </h3>
+                        <div class="grid grid-cols-1 gap-3">
+                            <div class="bg-blue-50/70 border border-blue-100 p-3 rounded-xl">
+                                <span class="text-[11px] font-bold text-blue-700 uppercase tracking-wider block mb-1">Kompetensi (Kata Kerja Operasional)</span>
+                                <div id="list-kompetensi" class="flex flex-wrap gap-1.5"></div>
+                            </div>
+                            <div class="bg-purple-50/70 border border-purple-100 p-3 rounded-xl">
+                                <span class="text-[11px] font-bold text-purple-700 uppercase tracking-wider block mb-1">Lingkup Materi / Konten PJOK</span>
+                                <div id="list-materi" class="flex flex-wrap gap-1.5"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Daftar Tujuan Pembelajaran (TP) -->
+                    <div class="space-y-2.5">
+                        <div class="flex items-center justify-between px-1">
+                            <h3 class="font-display font-bold text-sm text-slate-800">Rumusan Tujuan Pembelajaran (TP)</h3>
+                            <span id="tp-count-badge" class="text-[11px] font-semibold bg-slate-200 text-slate-700 px-2 py-0.5 rounded-full">0 TP</span>
+                        </div>
+                        <div id="list-tp" class="space-y-3"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 3: ALUR TUJUAN PEMBELAJARAN (ATP) & CETAK -->
+            <section id="view-atp" class="tab-content hidden space-y-4">
+                <div id="atp-empty-state" class="bg-white p-8 rounded-2xl text-center border border-slate-100 space-y-3">
+                    <div class="w-14 h-14 bg-slate-100 text-slate-400 rounded-full flex items-center justify-center mx-auto">
+                        <i data-lucide="git-merge" class="w-7 h-7"></i>
+                    </div>
+                    <h3 class="font-display font-bold text-slate-700 text-base">Alur Tujuan Pembelajaran Kosong</h3>
+                    <p class="text-xs text-slate-500">Susun analisis CP terlebih dahulu untuk melihat urutan alur pembelajaran dari konkret ke abstrak / sederhana ke kompleks.</p>
+                </div>
+
+                <div id="atp-content-container" class="hidden space-y-4">
+                    <!-- Summary Stats -->
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="bg-white p-3.5 rounded-2xl border border-slate-100 shadow-sm flex items-center gap-3">
+                            <div class="bg-emerald-100 text-emerald-600 p-2.5 rounded-xl">
+                                <i data-lucide="clock" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <span class="text-[11px] text-slate-500 font-medium block">Total Alokasi JP</span>
+                                <span id="total-jp" class="font-display font-bold text-base text-slate-800">0 JP</span>
+                            </div>
+                        </div>
+                        <div class="bg-white p-3.5 rounded-2xl border border-slate-100 shadow-sm flex items-center gap-3">
+                            <div class="bg-amber-100 text-amber-600 p-2.5 rounded-xl">
+                                <i data-lucide="layers" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <span class="text-[11px] text-slate-500 font-medium block">Tahapan Alur</span>
+                                <span id="total-tahap" class="font-display font-bold text-base text-slate-800">0 Tahap</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Primary Print Button + Secondary Export Actions -->
+                    <div class="space-y-2">
+                        <!-- Quick Pengesahan & Kop Card directly in ATP tab -->
+                        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 space-y-3">
+                            <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                                <h3 class="font-display font-bold text-xs text-slate-800 flex items-center gap-1.5">
+                                    <i data-lucide="file-signature" class="w-4 h-4 text-blue-600"></i>
+                                    Data Pengesahan & Kop Dokumen
+                                </h3>
+                                <button type="button" onclick="openProfileModal()" class="text-[11px] font-semibold text-blue-600 hover:text-blue-700 flex items-center gap-1">
+                                    <i data-lucide="image" class="w-3 h-3"></i> Atur Kop
+                                </button>
+                            </div>
+                            <div class="grid grid-cols-2 gap-2.5 text-xs">
+                                <div>
+                                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">Nama Guru PJOK</label>
+                                    <input type="text" id="atp-input-guru" oninput="syncSignatoryFromATP()" placeholder="Nama Guru & Gelar" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">NIP Guru</label>
+                                    <input type="text" id="atp-input-nip-guru" oninput="syncSignatoryFromATP()" placeholder="NIP. 1988..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">Nama Kepala Sekolah</label>
+                                    <input type="text" id="atp-input-kepsek" oninput="syncSignatoryFromATP()" placeholder="Nama Kepsek & Gelar" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">NIP Kepala Sekolah</label>
+                                    <input type="text" id="atp-input-nip-kepsek" oninput="syncSignatoryFromATP()" placeholder="NIP. 1970..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                </div>
+                            </div>
+                        </div>
+
+                        <button onclick="printOfficialDocument()" class="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white text-xs font-display font-bold py-3 px-4 rounded-xl flex items-center justify-center gap-2 shadow-md shadow-blue-500/20 active:scale-[0.98] transition">
+                            <i data-lucide="printer" class="w-4 h-4"></i>
+                            <span>Cetak CP, TP & ATP Lengkap (PDF / Print)</span>
+                        </button>
+                        <div class="flex gap-2">
+                            <button onclick="copyATPToClipboard()" class="flex-1 bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 shadow-sm active:scale-95 transition">
+                                <i data-lucide="copy" class="w-3.5 h-3.5"></i> Salin Teks
+                            </button>
+                            <button onclick="downloadATPText()" class="flex-1 bg-sport-600 hover:bg-sport-700 text-white text-xs font-semibold py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 shadow-sm active:scale-95 transition">
+                                <i data-lucide="download" class="w-3.5 h-3.5"></i> Unduh (.TXT)
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Timeline / Alur Stepper (With Editable JP per step) -->
+                    <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100">
+                        <div class="flex items-center justify-between mb-1">
+                            <h3 class="font-display font-bold text-sm text-slate-800">Alur Tujuan Pembelajaran (ATP)</h3>
+                            <span class="text-[10px] font-semibold text-sport-700 bg-sport-50 px-2 py-0.5 rounded-md">JP Dapat Diedit</span>
+                        </div>
+                        <p class="text-[11px] text-slate-500 mb-4">Sesuaikan angka JP pada masing-masing tahap bila diperlukan sebelum mencetak dokumen.</p>
+                        
+                        <div id="atp-timeline" class="relative pl-6 border-l-2 border-emerald-200 space-y-5">
+                            <!-- Items injected here -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- Loading Overlay (Android Dialog Style) -->
+        <div id="loading-overlay" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-6">
+            <div class="bg-white rounded-3xl p-6 max-w-xs w-full text-center shadow-2xl space-y-4">
+                <div class="relative w-16 h-16 mx-auto flex items-center justify-center">
+                    <div class="absolute inset-0 bg-sport-500 rounded-full animate-pulse-ring"></div>
+                    <div class="relative bg-sport-600 text-white p-4 rounded-full shadow-lg">
+                        <i data-lucide="dumbbell" class="w-7 h-7 animate-bounce"></i>
+                    </div>
+                </div>
+                <div>
+                    <h3 class="font-display font-bold text-base text-slate-800">Menganalisis CP PJOK...</h3>
+                    <p id="loading-subtext" class="text-xs text-slate-500 mt-1">Memetakan kompetensi gerak, mendistribusikan alokasi JP, dan merancang ATP...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Custom Toast / Snackbar (Android Style) -->
+        <div id="snackbar" class="fixed bottom-20 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-xs font-medium px-4 py-3 rounded-2xl shadow-xl flex items-center gap-2 z-50 transition-all duration-300 opacity-0 pointer-events-none translate-y-4 max-w-[90%]">
+            <i id="snackbar-icon" data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+            <span id="snackbar-text">Pesan notifikasi</span>
+        </div>
+
+        <!-- Teacher Profile & School Identity Modal (For Print Header) -->
+        <div id="profile-modal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-4">
+            <div class="bg-white rounded-3xl p-5 max-w-md w-full shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                    <div class="flex items-center gap-2">
+                        <div class="bg-sport-100 text-sport-700 p-1.5 rounded-lg">
+                            <i data-lucide="user-check" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-display font-bold text-base text-slate-800">Identitas & Kop Surat Resmi</h3>
+                            <p class="text-[11px] text-slate-400">Sesuai format kop dinas UPTD SD Negeri 9 Rasau Jaya</p>
+                        </div>
+                    </div>
+                    <button onclick="closeProfileModal()" class="p-1.5 bg-slate-100 rounded-full text-slate-500 hover:text-slate-800">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+                <form onsubmit="saveProfileSettings(event)" class="space-y-3 text-xs">
+                    <!-- Custom Kop Upload Option -->
+                    <div class="bg-blue-50/70 border border-blue-200 p-3 rounded-xl space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="font-bold text-blue-900">Gambar Kop Surat (Opsional)</span>
+                            <button type="button" onclick="resetDefaultKop()" class="text-[10px] font-semibold text-blue-600 underline">Pakai Kop Bawaan</button>
+                        </div>
+                        <p class="text-[11px] text-blue-800/80">Secara otomatis menggunakan Kop Resmi <b>UPTD SDN 9 Rasau Jaya</b> (atau unggah file gambar Kop Anda sendiri).</p>
+                        <input type="file" id="prof-kop-file" accept="image/*" onchange="handleKopImageUpload(event)" class="w-full text-[11px] text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-[11px] file:font-semibold file:bg-blue-600 file:text-white hover:file:bg-blue-700">
+                        <div id="kop-preview-badge" class="hidden text-[11px] text-emerald-700 font-semibold flex items-center gap-1">
+                            <i data-lucide="check-circle" class="w-3.5 h-3.5"></i> Gambar kop kustom aktif!
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="block font-semibold text-slate-600 mb-1">Pemerintah Kab/Kota</label>
+                            <input type="text" id="prof-pemkab" value="PEMERINTAH KABUPATEN KUBU RAYA" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-sport-500">
+                        </div>
+                        <div>
+                            <label class="block font-semibold text-slate-600 mb-1">Dinas</label>
+                            <input type="text" id="prof-dinas" value="DINAS PENDIDIKAN DAN KEBUDAYAAN" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-sport-500">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-slate-600 mb-1">Korwil / Bidang</label>
+                        <input type="text" id="prof-korwil" value="KORWIL BIDANG PENDIDIKAN KECAMATAN RASAU JAYA" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-sport-500">
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-slate-600 mb-1">Nama Satuan Pendidikan / Sekolah</label>
+                        <input type="text" id="prof-sekolah" required value="UPTD SEKOLAH DASAR NEGERI 9 RASAU JAYA" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-sport-500">
+                    </div>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="block font-semibold text-slate-600 mb-1">Alamat & Kode Pos</label>
+                            <input type="text" id="prof-alamat" value="Jl. Bintang Mas Desa Rasau Jaya Umum, Kode Pos: 78382" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-sport-500">
+                        </div>
+                        <div>
+                            <label class="block font-semibold text-slate-600 mb-1">Email Sekolah</label>
+                            <input type="text" id="prof-email-sekolah" value="sdn9raja@gmail.com" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-sport-500">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="block font-semibold text-slate-600 mb-1">NPSN</label>
+                            <input type="text" id="prof-npsn" value="30101478" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-sport-500">
+                        </div>
+                        <div>
+                            <label class="block font-semibold text-slate-600 mb-1">NSS</label>
+                            <input type="text" id="prof-nss" value="101131208009" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-sport-500">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="block font-semibold text-slate-600 mb-1">Nama Guru PJOK</label>
+                            <input type="text" id="prof-nama" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-sport-500">
+                        </div>
+                        <div>
+                            <label class="block font-semibold text-slate-600 mb-1">NIP / NUPTK Guru</label>
+                            <input type="text" id="prof-nip" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-sport-500">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="block font-semibold text-slate-600 mb-1">Nama Kepala Sekolah</label>
+                            <input type="text" id="prof-kepsek" placeholder="Nama Kepala Sekolah" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-sport-500">
+                        </div>
+                        <div>
+                            <label class="block font-semibold text-slate-600 mb-1">NIP Kepala Sekolah</label>
+                            <input type="text" id="prof-nip-kepsek" placeholder="19700101..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-sport-500">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="block font-semibold text-slate-600 mb-1">Tempat / Kecamatan Cetak</label>
+                            <input type="text" id="prof-kota" value="Rasau Jaya" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-sport-500">
+                        </div>
+                        <div>
+                            <label class="block font-semibold text-slate-600 mb-1">Tahun Ajaran</label>
+                            <input type="text" id="prof-ta" value="2026/2027" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-sport-500">
+                        </div>
+                    </div>
+                    <div class="pt-2 flex gap-2">
+                        <button type="button" onclick="handleLogout()" class="px-3.5 py-2.5 bg-rose-50 text-rose-600 hover:bg-rose-100 font-semibold rounded-xl flex items-center gap-1">
+                            <i data-lucide="log-out" class="w-4 h-4"></i> Keluar
+                        </button>
+                        <button type="submit" class="flex-1 bg-sport-600 hover:bg-sport-700 text-white font-semibold py-2.5 rounded-xl">
+                            Simpan Profil & Kop
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Info / Panduan Modal -->
+        <div id="info-modal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-4">
+            <div class="bg-white rounded-3xl p-5 max-w-md w-full shadow-2xl space-y-4 animate-fade-in">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                    <div class="flex items-center gap-2">
+                        <div class="bg-sport-100 text-sport-700 p-1.5 rounded-lg">
+                            <i data-lucide="award" class="w-5 h-5"></i>
+                        </div>
+                        <h3 class="font-display font-bold text-base text-slate-800">Tentang PJOK Studio</h3>
+                    </div>
+                    <button onclick="closeInfoModal()" class="p-1.5 bg-slate-100 rounded-full text-slate-500 hover:text-slate-800">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+                <div class="text-xs text-slate-600 space-y-2.5 leading-relaxed">
+                    <p><b>PJOK Studio</b> dirancang khusus untuk membantu Guru Pendidikan Jasmani, Olahraga, dan Kesehatan menyusun perangkat ajar Kurikulum Merdeka secara cepat, terstruktur, dan siap cetak.</p>
+                    <div class="bg-slate-50 p-3 rounded-xl space-y-1.5 border border-slate-100">
+                        <p class="font-semibold text-slate-800">Fitur Unggulan:</p>
+                        <ul class="list-disc pl-4 space-y-1">
+                            <li><b>Akun & Profil Sekolah:</b> Menyimpan identitas guru & kepala sekolah untuk kop surat otomatis.</li>
+                            <li><b>Kustom Alokasi JP:</b> Menyesuaikan total JP per semester/modul dan mengedit rincian JP per TP.</li>
+                            <li><b>Cetak Dokumen Resmi:</b> Mencetak CP, TP, dan ATP lengkap beserta kolom pengesahan.</li>
+                        </ul>
+                    </div>
+                </div>
+                <button onclick="closeInfoModal()" class="w-full bg-sport-600 text-white font-semibold text-xs py-3 rounded-xl">Mengerti</button>
+            </div>
+        </div>
+
+        <!-- Android Bottom Navigation Bar -->
+        <nav class="bg-white border-t border-slate-200 px-2 py-2 flex justify-around items-center fixed bottom-0 w-full max-w-md z-20 shadow-[0_-4px_10px_rgba(0,0,0,0.03)]">
+            <button onclick="switchTab('input')" id="nav-input" class="nav-btn flex flex-col items-center justify-center py-1 px-4 rounded-2xl text-sport-600 bg-sport-50 transition w-28">
+                <i data-lucide="file-search" class="w-5 h-5 mb-0.5"></i>
+                <span class="text-[11px] font-bold">Analisis CP</span>
+            </button>
+            <button onclick="switchTab('tp')" id="nav-tp" class="nav-btn flex flex-col items-center justify-center py-1 px-4 rounded-2xl text-slate-400 hover:text-slate-600 transition w-28 relative">
+                <i data-lucide="target" class="w-5 h-5 mb-0.5"></i>
+                <span class="text-[11px] font-semibold">Tujuan (TP)</span>
+                <span id="dot-tp" class="hidden absolute top-1 right-6 w-2 h-2 bg-emerald-500 rounded-full"></span>
+            </button>
+            <button onclick="switchTab('atp')" id="nav-atp" class="nav-btn flex flex-col items-center justify-center py-1 px-4 rounded-2xl text-slate-400 hover:text-slate-600 transition w-28 relative">
+                <i data-lucide="git-merge" class="w-5 h-5 mb-0.5"></i>
+                <span class="text-[11px] font-semibold">Alur (ATP)</span>
+                <span id="dot-atp" class="hidden absolute top-1 right-6 w-2 h-2 bg-emerald-500 rounded-full"></span>
+            </button>
+        </nav>
+
+    </div>
+
+    <!-- HIDDEN PRINT AREA (ONLY VISIBLE WHEN PRINTING / SAVE AS PDF) -->
+    <div id="print-area" class="hidden">
+        <!-- Injected dynamically before window.print() -->
+    </div>
+
+    <script>
+        // Initialize Lucide Icons
+        lucide.createIcons();
+
+        // Preset Capaian Pembelajaran PJOK (Referensi BSKAP Kurikulum Merdeka)
+        const PRESET_CP_DATA = {
+            "Fase A": {
+                kelasOptions: ["Kelas 1", "Kelas 2", "Semua Kelas di Fase"],
+                "Terampil Bergerak": "Peserta didik mempraktikkan keterampilan gerak fundamental dan menerapkannya dalam berbagai situasi gerak yang berbeda; mengeksplorasi berbagai cara menggerakkan tubuh; memanipulasi objek dengan bagian tubuh dan dalam ruang yang berbeda, serta menyimpulkan efektivitasnya.",
+                "Belajar melalui Gerak": "Peserta didik menaati dan menerapkan peraturan untuk mengembangkan fair play di dalam berbagai aktivitas jasmani; menerapkan strategi kolaborasi ketika berpartisipasi dalam aktivitas jasmani.",
+                "Bergaya Hidup Aktif": "Peserta didik berpartisipasi di dalam berbagai aktivitas jasmani dan mengeksplorasi manfaatnya.",
+                "Memilih Hidup yang Menyehatkan": "Peserta didik mengenali gaya hidup aktif dan sehat, manfaat komponen makanan bergizi seimbang dan informasi gizi pada produk makanan yang berdampak pada kesehatan, situasi dan potensi yang berisiko terhadap kesehatan dan keselamatan dan strategi mencari bantuan kepada orang dewasa terpercaya."
+            },
+            "Fase B": {
+                kelasOptions: ["Kelas 3", "Kelas 4", "Semua Kelas di Fase"],
+                "Terampil Bergerak": "Peserta didik menghaluskan keterampilan gerak fundamental dan menerapkannya dalam situasi gerak yang baru; menyesuaikan strategi gerak untuk mendapatkan capaian keterampilan gerak; dan memperagakan berbagai konsep gerak yang dapat diterapkan dalam rangkaian gerak.",
+                "Belajar melalui Gerak": "Peserta didik menerapkan strategi gerak sederhana dan memecahkan masalah gerak; menerapkan peraturan untuk menumbuhkan fair play di dalam berbagai aktivitas jasmani; serta berpartisipasi secara positif dalam kelompok atau tim.",
+                "Bergaya Hidup Aktif": "Peserta didik berpartisipasi dalam berbagai aktivitas jasmani dan mengenali faktor-faktor yang menyebabkan aktivitas jasmani menyenangkan.",
+                "Memilih Hidup yang Menyehatkan": "Peserta didik mengenali risiko kesehatan akibat gaya hidup dan berbagai aktivitas jasmani untuk pencegahannya, mengeksplorasi pola makan sehat dan bergizi seimbang sesuai rekomendasi kesehatan untuk menunjang aktivitas sehari-hari, serta mempraktikkan penanganan cedera ringan sesuai pemahaman tentang prinsip pertolongan pertama."
+            },
+            "Fase C": {
+                kelasOptions: ["Kelas 5", "Kelas 6", "Semua Kelas di Fase"],
+                "Terampil Bergerak": "Peserta didik menyesuaikan dan memodifikasi keterampilan gerak melintasi berbagai situasi gerak; mentransfer strategi gerak yang sudah dikuasai ke dalam berbagai situasi gerak yang berbeda; dan menginvestigasi berbagai konsep gerak yang dapat diterapkan untuk meningkatkan capaian keterampilan gerak.",
+                "Belajar melalui Gerak": "Peserta didik memprediksi dan menguji efektivitas penerapan strategi gerak dalam berbagai situasi gerak; merancang dan menguji peraturan alternatif dan modifikasi permainan untuk mendukung fair play dan partisipasi inklusif; serta berpartisipasi secara positif dalam kelompok atau tim dengan memberi kontribusi pada aktivitas kelompok, mendorong orang lain dan menegosiasikan peran dan tanggung jawab.",
+                "Bergaya Hidup Aktif": "Peserta didik berpartisipasi dalam aktivitas jasmani untuk menggambarkan pengaruh aktivitas jasmani yang teratur terhadap kesehatan; berpartisipasi dalam aktivitas jasmani di luar ruang dan/atau lingkungan alam dan menggambarkan faktor-faktor yang mempengaruhi partisipasi, baik secara pribadi maupun kelompok.",
+                "Memilih Hidup yang Menyehatkan": "Peserta didik mengidentifikasi risiko kesehatan akibat gaya hidup dan pencegahan melalui aktivitas jasmani berdasarkan rekomendasi otoritas kesehatan; memilih makanan sehat untuk menunjang aktivitas jasmani berdasarkan informasi kandungan gizi pada makanan; dan mempraktikkan penanganan cedera sedang sesuai pemahaman tentang prinsip pertolongan pertama."
+            },
+            "Fase D": {
+                kelasOptions: ["Kelas 7", "Kelas 8", "Kelas 9", "Semua Kelas di Fase"],
+                "Terampil Bergerak": "Peserta didik menganalisis dan menghaluskan keterampilan gerak serta mentransfernya ke dalam berbagai situasi gerak. Peserta didik menyusun dan memeragakan strategi gerak yang dapat dimanfaatkan untuk meningkatkan capaian keterampilan gerak. Peserta didik memeragakan dan menjelaskan konsep gerak yang dapat dimanfaatkan untuk meningkatkan capaian keterampilan gerak.",
+                "Belajar melalui Gerak": "Peserta didik mengemukakan dan membuktikan strategi gerak yang paling efektif dalam situasi gerak yang berbeda. Peserta didik menginvestigasi modifikasi peralatan, peraturan, dan sistem skoring yang mendukung fair play dan partisipasi inklusif. Peserta didik menerapkan kepemimpinan, kolaborasi, dan proses pengambilan keputusan kelompok ketika berpartisipasi di dalam berbagai aktivitas jasmani.",
+                "Bergaya Hidup Aktif": "Peserta didik berpartisipasi dalam aktivitas jasmani untuk menggambarkan reaksi tubuh terhadap berbagai tingkat intensitas yang berbeda. Peserta didik berpartisipasi dalam aktivitas jasmani yang menyehatkan di luar ruang dan/atau lingkungan alam dan menggambarkan sumber daya yang dibutuhkan untuk meningkatkan partisipasi.",
+                "Memilih Hidup yang Menyehatkan": "Peserta didik menganalisis risiko kesehatan akibat gaya hidup dan merancang tindakan pencegahan melalui aktivitas jasmani berdasarkan rekomendasi otoritas kesehatan. Peserta didik merancang pilihan makanan sehat berdasarkan analisis kandungan gizi sesuai kebutuhan aktivitas jasmani. Peserta didik mempraktikkan prosedur untuk menangani cedera yang berisiko terhadap kesehatan dan keselamatan berdasarkan prinsip pertolongan pertama."
+            },
+            "Fase E": {
+                kelasOptions: ["Kelas 10", "Semua Kelas di Fase"],
+                "Terampil Bergerak": "Peserta didik merancang, menerapkan, dan menghaluskan keterampilan gerak spesifik di dalam berbagai situasi gerak yang menantang. Peserta didik menciptakan dan mengembangkan strategi gerak untuk mendapatkan keberhasilan capaian keterampilan gerak melintasi berbagai situasi gerak yang menantang. Peserta didik menerapkan konsep gerak di dalam situasi gerak baru yang menantang dan menganalisis dampak tiap konsep pada capaian keterampilan gerak.",
+                "Belajar melalui Gerak": "Peserta didik mentransfer dan mengadaptasi strategi gerak yang telah dikuasai dalam situasi gerak yang berbeda. Peserta didik memeragakan fair play dan mengevaluasi pengaruh perilaku etis terhadap capaian aktivitas jasmani bagi individu dan kelompok. Peserta didik merencanakan, menerapkan, dan menyempurnakan strategi pengambilan keputusan dalam kerja tim yang mempertunjukkan keterampilan kepemimpinan dan kolaborasi.",
+                "Bergaya Hidup Aktif": "Peserta didik berpartisipasi dalam aktivitas kebugaran dan menginvestigasi dampak partisipasi yang teratur terhadap kesehatan. Peserta didik berpartisipasi dalam aktivitas kebugaran di luar ruang dan/atau lingkungan alam, dan merancang strategi peningkatan pemanfaatannya. Peserta didik mengevaluasi efektivitas strategi peningkatan partisipasi aktivitas kebugaran untuk kesehatan.",
+                "Memilih Hidup yang Menyehatkan": "Peserta didik mengadvokasi gaya hidup aktif dan sehat melalui aktivitas jasmani menggunakan berbagai media, mengadvokasi makanan sehat dan bergizi seimbang kepada orang lain sesuai kebutuhan aktivitas jasmaninya, dan mempraktikkan tindakan penyelamatan hidup sesuai prosedur operasional standar (POS)."
+            },
+            "Fase F": {
+                kelasOptions: ["Kelas 11", "Kelas 12", "Semua Kelas di Fase"],
+                "Terampil Bergerak": "Peserta didik merancang, menerapkan, menghaluskan dan mengevaluasi keterampilan gerak spesifik di dalam berbagai situasi gerak yang menantang untuk meningkatkan kinerja gerak. Peserta didik menciptakan, mengembangkan, dan mengevaluasi strategi gerak untuk mendapatkan keberhasilan capaian keterampilan gerak melintasi berbagai situasi gerak yang menantang. Peserta didik menerapkan konsep gerak di dalam situasi gerak baru yang menantang dan mengevaluasi dampak tiap konsep pada capaian keterampilan gerak.",
+                "Belajar melalui Gerak": "Peserta didik mengadaptasi dan mengevaluasi strategi gerak yang telah dikuasai dalam situasi gerak yang berbeda. Peserta didik mengevaluasi fair play dan merefleksikan pengaruh perilaku etis terhadap capaian aktivitas jasmani bagi individu dan kelompok. Peserta didik mengevaluasi strategi pengambilan keputusan dalam kerja tim yang mempertunjukkan keterampilan kepemimpinan dan kolaborasi.",
+                "Bergaya Hidup Aktif": "Peserta didik berpartisipasi dalam aktivitas kebugaran dan mengevaluasi dampak partisipasi yang teratur terhadap kesehatan. Peserta didik berpartisipasi dalam aktivitas kebugaran di luar ruang dan/atau lingkungan alam, dan mengevaluasi strategi peningkatan pemanfaatannya. Peserta didik mengadvokasi efektivitas strategi peningkatan partisipasi aktivitas kebugaran untuk kesehatan.",
+                "Memilih Hidup yang Menyehatkan": "Peserta didik mengadvokasi gaya hidup aktif dan sehat melalui aktivitas jasmani menggunakan berbagai media, mengadvokasi makanan sehat dan bergizi seimbang kepada orang lain sesuai kebutuhan aktivitas jasmaninya, dan mempraktikkan tindakan penyelamatan hidup sesuai prosedur operasional standar (POS)."
+            }
+        };
+
+        // Global State
+        let currentUser = null;
+        let authMode = 'login';
+        let currentResult = null;
+        let savedHistory = [];
+
+        // Initialize on Load
+        window.addEventListener('DOMContentLoaded', () => {
+            checkAuthSession();
+            loadPresetCP();
+        });
+
+        // ================= AUTHENTICATION & PROFILE LOGIC =================
+        function switchAuthMode(mode) {
+            authMode = mode;
+            const tabLogin = document.getElementById('tab-login');
+            const tabRegister = document.getElementById('tab-register');
+            const regFields = document.getElementById('register-fields');
+            const submitBtn = document.getElementById('auth-submit-btn');
+
+            if (mode === 'login') {
+                tabLogin.classList.add('bg-white', 'text-sport-700', 'shadow-xs', 'font-bold');
+                tabLogin.classList.remove('text-slate-500', 'font-semibold');
+                tabRegister.classList.remove('bg-white', 'text-sport-700', 'shadow-xs', 'font-bold');
+                tabRegister.classList.add('text-slate-500', 'font-semibold');
+                regFields.classList.add('hidden');
+                submitBtn.textContent = "Masuk ke Aplikasi";
+            } else {
+                tabRegister.classList.add('bg-white', 'text-sport-700', 'shadow-xs', 'font-bold');
+                tabRegister.classList.remove('text-slate-500', 'font-semibold');
+                tabLogin.classList.remove('bg-white', 'text-sport-700', 'shadow-xs', 'font-bold');
+                tabLogin.classList.add('text-slate-500', 'font-semibold');
+                regFields.classList.remove('hidden');
+                submitBtn.textContent = "Daftar & Masuk";
+            }
+        }
+
+        function handleAuthSubmit(e) {
+            e.preventDefault();
+            const email = document.getElementById('auth-email').value.trim();
+            const password = document.getElementById('auth-password').value.trim();
+
+            if (password.length < 6) {
+                showSnackbar("Kata sandi minimal 6 karakter.", true);
+                return;
+            }
+
+            const usersDB = JSON.parse(localStorage.getItem('pjok_studio_users') || '{}');
+
+            if (authMode === 'register') {
+                const nama = document.getElementById('auth-nama').value.trim() || "Guru PJOK, S.Pd.";
+                const nip = document.getElementById('auth-nip').value.trim() || "-";
+                const sekolah = document.getElementById('auth-sekolah').value.trim() || "UPTD SEKOLAH DASAR NEGERI 9 RASAU JAYA";
+                const jenjang = document.getElementById('auth-jenjang').value;
+
+                if (usersDB[email]) {
+                    showSnackbar("Email sudah terdaftar. Silakan Masuk (Sign In).", true);
+                    switchAuthMode('login');
+                    return;
+                }
+
+                const newUser = {
+                    email,
+                    password,
+                    nama,
+                    nip,
+                    pemkab: "PEMERINTAH KABUPATEN KUBU RAYA",
+                    dinas: "DINAS PENDIDIKAN DAN KEBUDAYAAN",
+                    korwil: "KORWIL BIDANG PENDIDIKAN KECAMATAN RASAU JAYA",
+                    sekolah,
+                    alamat: "Jl. Bintang Mas Desa Rasau Jaya Umum, Kode Pos: 78382",
+                    emailSekolah: "sdn9raja@gmail.com",
+                    npsn: "30101478",
+                    nss: "101131208009",
+                    jenjang,
+                    kepsek: "",
+                    nipKepsek: "",
+                    kota: "Rasau Jaya",
+                    tahunAjaran: "2026/2027",
+                    customKopDataUrl: ""
+                };
+                usersDB[email] = newUser;
+                localStorage.setItem('pjok_studio_users', JSON.stringify(usersDB));
+                loginUserSession(newUser);
+                showSnackbar(`Selamat datang, ${nama}!`);
+            } else {
+                const existingUser = usersDB[email];
+                if (existingUser) {
+                    if (existingUser.password !== password) {
+                        showSnackbar("Kata sandi tidak sesuai.", true);
+                        return;
+                    }
+                    loginUserSession(existingUser);
+                    showSnackbar(`Selamat datang kembali, ${existingUser.nama}!`);
+                } else {
+                    const derivedName = email.split('@')[0].replace(/[._]/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+                    const quickUser = {
+                        email,
+                        password,
+                        nama: `${derivedName}, S.Pd.`,
+                        nip: "-",
+                        pemkab: "PEMERINTAH KABUPATEN KUBU RAYA",
+                        dinas: "DINAS PENDIDIKAN DAN KEBUDAYAAN",
+                        korwil: "KORWIL BIDANG PENDIDIKAN KECAMATAN RASAU JAYA",
+                        sekolah: "UPTD SEKOLAH DASAR NEGERI 9 RASAU JAYA",
+                        alamat: "Jl. Bintang Mas Desa Rasau Jaya Umum, Kode Pos: 78382",
+                        emailSekolah: "sdn9raja@gmail.com",
+                        npsn: "30101478",
+                        nss: "101131208009",
+                        jenjang: "SD/MI",
+                        kepsek: "",
+                        nipKepsek: "",
+                        kota: "Rasau Jaya",
+                        tahunAjaran: "2026/2027",
+                        customKopDataUrl: ""
+                    };
+                    usersDB[email] = quickUser;
+                    localStorage.setItem('pjok_studio_users', JSON.stringify(usersDB));
+                    loginUserSession(quickUser);
+                    showSnackbar(`Berhasil masuk sebagai ${quickUser.nama}`);
+                }
+            }
+        }
+
+        function quickDemoLogin() {
+            const demoUser = {
+                email: "guru.tamu@pjokstudio.id",
+                nama: "Guru PJOK, S.Pd.",
+                nip: "19900101 202203 1 001",
+                pemkab: "PEMERINTAH KABUPATEN KUBU RAYA",
+                dinas: "DINAS PENDIDIKAN DAN KEBUDAYAAN",
+                korwil: "KORWIL BIDANG PENDIDIKAN KECAMATAN RASAU JAYA",
+                sekolah: "UPTD SEKOLAH DASAR NEGERI 9 RASAU JAYA",
+                alamat: "Jl. Bintang Mas Desa Rasau Jaya Umum, Kode Pos: 78382",
+                emailSekolah: "sdn9raja@gmail.com",
+                npsn: "30101478",
+                nss: "101131208009",
+                jenjang: "SD/MI",
+                kepsek: "Kepala Sekolah, S.Pd.",
+                nipKepsek: "19680515 199512 1 002",
+                kota: "Rasau Jaya",
+                tahunAjaran: "2026/2027",
+                customKopDataUrl: ""
+            };
+            loginUserSession(demoUser);
+            showSnackbar("Masuk dengan akun Guru Tamu (UPTD SDN 9 Rasau Jaya)");
+        }
+
+        function loginUserSession(userObj) {
+            currentUser = userObj;
+            localStorage.setItem('pjok_studio_active_user', JSON.stringify(userObj));
+            
+            // Load user-specific history
+            const historyKey = `pjok_history_${userObj.email}`;
+            savedHistory = JSON.parse(localStorage.getItem(historyKey) || '[]');
+            renderHistory();
+
+            // Update UI Headers & ATP Signatory fields
+            document.getElementById('header-teacher-name').textContent = `${userObj.nama} • ${userObj.sekolah}`;
+            document.getElementById('welcome-greeting').textContent = `Salam Olahraga, ${userObj.nama}!`;
+            populateATPSignatoryFields();
+
+            // Show App, Hide Auth
+            document.getElementById('auth-screen').classList.add('hidden');
+            document.getElementById('app-shell').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function populateATPSignatoryFields() {
+            if (!currentUser) return;
+            const gEl = document.getElementById('atp-input-guru');
+            const ngEl = document.getElementById('atp-input-nip-guru');
+            const kEl = document.getElementById('atp-input-kepsek');
+            const nkEl = document.getElementById('atp-input-nip-kepsek');
+            if (gEl) gEl.value = currentUser.nama || "";
+            if (ngEl) ngEl.value = currentUser.nip || "";
+            if (kEl) kEl.value = currentUser.kepsek || "";
+            if (nkEl) nkEl.value = currentUser.nipKepsek || "";
+        }
+
+        function syncSignatoryFromATP() {
+            if (!currentUser) return;
+            currentUser.nama = document.getElementById('atp-input-guru').value;
+            currentUser.nip = document.getElementById('atp-input-nip-guru').value;
+            currentUser.kepsek = document.getElementById('atp-input-kepsek').value;
+            currentUser.nipKepsek = document.getElementById('atp-input-nip-kepsek').value;
+            localStorage.setItem('pjok_studio_active_user', JSON.stringify(currentUser));
+        }
+
+        function checkAuthSession() {
+            const savedSession = localStorage.getItem('pjok_studio_active_user');
+            if (savedSession) {
+                try {
+                    const userObj = JSON.parse(savedSession);
+                    loginUserSession(userObj);
+                } catch (e) {
+                    localStorage.removeItem('pjok_studio_active_user');
+                }
+            }
+        }
+
+        function handleLogout() {
+            closeProfileModal();
+            currentUser = null;
+            localStorage.removeItem('pjok_studio_active_user');
+            document.getElementById('app-shell').classList.add('hidden');
+            document.getElementById('auth-screen').classList.remove('hidden');
+            showSnackbar("Anda telah keluar dari akun.");
+        }
+
+        function openProfileModal() {
+            if (!currentUser) return;
+            document.getElementById('prof-pemkab').value = currentUser.pemkab || "PEMERINTAH KABUPATEN KUBU RAYA";
+            document.getElementById('prof-dinas').value = currentUser.dinas || "DINAS PENDIDIKAN DAN KEBUDAYAAN";
+            document.getElementById('prof-korwil').value = currentUser.korwil || "KORWIL BIDANG PENDIDIKAN KECAMATAN RASAU JAYA";
+            document.getElementById('prof-sekolah').value = currentUser.sekolah || "UPTD SEKOLAH DASAR NEGERI 9 RASAU JAYA";
+            document.getElementById('prof-alamat').value = currentUser.alamat || "Jl. Bintang Mas Desa Rasau Jaya Umum, Kode Pos: 78382";
+            document.getElementById('prof-email-sekolah').value = currentUser.emailSekolah || "sdn9raja@gmail.com";
+            document.getElementById('prof-npsn').value = currentUser.npsn || "30101478";
+            document.getElementById('prof-nss').value = currentUser.nss || "101131208009";
+            document.getElementById('prof-nama').value = currentUser.nama || "";
+            document.getElementById('prof-nip').value = currentUser.nip || "";
+            document.getElementById('prof-kepsek').value = currentUser.kepsek || "";
+            document.getElementById('prof-nip-kepsek').value = currentUser.nipKepsek || "";
+            document.getElementById('prof-kota').value = currentUser.kota || "Rasau Jaya";
+            document.getElementById('prof-ta').value = currentUser.tahunAjaran || "2026/2027";
+            
+            const badge = document.getElementById('kop-preview-badge');
+            if (currentUser.customKopDataUrl) {
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+            document.getElementById('profile-modal').classList.remove('hidden');
+        }
+
+        function handleKopImageUpload(event) {
+            const file = event.target.files[0];
+            if (!file || !currentUser) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                currentUser.customKopDataUrl = e.target.result;
+                document.getElementById('kop-preview-badge').classList.remove('hidden');
+                showSnackbar("Gambar Kop Surat berhasil diunggah!");
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function resetDefaultKop() {
+            if (!currentUser) return;
+            currentUser.customKopDataUrl = "";
+            document.getElementById('prof-kop-file').value = "";
+            document.getElementById('kop-preview-badge').classList.add('hidden');
+            showSnackbar("Kembali menggunakan Kop Dinas bawaan");
+        }
+
+        function closeProfileModal() {
+            document.getElementById('profile-modal').classList.add('hidden');
+        }
+
+        function saveProfileSettings(e) {
+            e.preventDefault();
+            if (!currentUser) return;
+
+            currentUser.pemkab = document.getElementById('prof-pemkab').value.trim();
+            currentUser.dinas = document.getElementById('prof-dinas').value.trim();
+            currentUser.korwil = document.getElementById('prof-korwil').value.trim();
+            currentUser.sekolah = document.getElementById('prof-sekolah').value.trim();
+            currentUser.alamat = document.getElementById('prof-alamat').value.trim();
+            currentUser.emailSekolah = document.getElementById('prof-email-sekolah').value.trim();
+            currentUser.npsn = document.getElementById('prof-npsn').value.trim();
+            currentUser.nss = document.getElementById('prof-nss').value.trim();
+            currentUser.nama = document.getElementById('prof-nama').value.trim();
+            currentUser.nip = document.getElementById('prof-nip').value.trim();
+            currentUser.kepsek = document.getElementById('prof-kepsek').value.trim();
+            currentUser.nipKepsek = document.getElementById('prof-nip-kepsek').value.trim();
+            currentUser.kota = document.getElementById('prof-kota').value.trim();
+            currentUser.tahunAjaran = document.getElementById('prof-ta').value.trim();
+
+            localStorage.setItem('pjok_studio_active_user', JSON.stringify(currentUser));
+            const usersDB = JSON.parse(localStorage.getItem('pjok_studio_users') || '{}');
+            if (usersDB[currentUser.email]) {
+                usersDB[currentUser.email] = currentUser;
+                localStorage.setItem('pjok_studio_users', JSON.stringify(usersDB));
+            }
+
+            document.getElementById('header-teacher-name').textContent = `${currentUser.nama} • ${currentUser.sekolah}`;
+            document.getElementById('welcome-greeting').textContent = `Salam Olahraga, ${currentUser.nama}!`;
+            populateATPSignatoryFields();
+            closeProfileModal();
+            showSnackbar("Identitas Guru & Kop Surat diperbarui!");
+        }
+
+        // ================= PRESET CP & UI HELPERS =================
+        function loadPresetCP(forceNotify = false) {
+            const fase = document.getElementById('select-fase').value;
+            const elemen = document.getElementById('select-elemen').value;
+            const kelasSelect = document.getElementById('select-kelas');
+            const cpTextarea = document.getElementById('input-cp');
+
+            const currentKelas = kelasSelect.value;
+            const options = PRESET_CP_DATA[fase].kelasOptions;
+            kelasSelect.innerHTML = options.map(k => `<option value="${k}">${k}</option>`).join('');
+            if (options.includes(currentKelas)) {
+                kelasSelect.value = currentKelas;
+            }
+
+            cpTextarea.value = PRESET_CP_DATA[fase][elemen] || "";
+            if (forceNotify) {
+                showSnackbar(`Contoh CP ${fase} (${elemen}) dimuat`);
+            }
+        }
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`view-${tabName}`).classList.remove('hidden');
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('text-sport-600', 'bg-sport-50');
+                btn.classList.add('text-slate-400');
+            });
+            const activeBtn = document.getElementById(`nav-${tabName}`);
+            activeBtn.classList.remove('text-slate-400');
+            activeBtn.classList.add('text-sport-600', 'bg-sport-50');
+
+            if (tabName === 'tp') document.getElementById('dot-tp').classList.add('hidden');
+            if (tabName === 'atp') document.getElementById('dot-atp').classList.add('hidden');
+
+            document.getElementById('main-content').scrollTop = 0;
+        }
+
+        let snackbarTimeout;
+        function showSnackbar(message, isError = false) {
+            const snackbar = document.getElementById('snackbar');
+            const textEl = document.getElementById('snackbar-text');
+            const iconEl = document.getElementById('snackbar-icon');
+
+            textEl.textContent = message;
+            if (isError) {
+                iconEl.setAttribute('data-lucide', 'alert-circle');
+                iconEl.classList.remove('text-emerald-400');
+                iconEl.classList.add('text-rose-400');
+            } else {
+                iconEl.setAttribute('data-lucide', 'check-circle-2');
+                iconEl.classList.remove('text-rose-400');
+                iconEl.classList.add('text-emerald-400');
+            }
+            lucide.createIcons();
+
+            snackbar.classList.remove('opacity-0', 'translate-y-4', 'pointer-events-none');
+            clearTimeout(snackbarTimeout);
+            snackbarTimeout = setTimeout(() => {
+                snackbar.classList.add('opacity-0', 'translate-y-4', 'pointer-events-none');
+            }, 3200);
+        }
+
+        function showInfoModal() {
+            document.getElementById('info-modal').classList.remove('hidden');
+        }
+        function closeInfoModal() {
+            document.getElementById('info-modal').classList.add('hidden');
+        }
+
+        // ================= GEMINI AI ANALYSIS WITH TARGET JP =================
+        async function generateAnalysis() {
+            const fase = document.getElementById('select-fase').value;
+            const kelas = document.getElementById('select-kelas').value;
+            const elemen = document.getElementById('select-elemen').value;
+            const targetJP = parseInt(document.getElementById('input-target-jp').value, 10) || 18;
+            const periode = document.getElementById('select-periode').value;
+            const cpText = document.getElementById('input-cp').value.trim();
+            const konteks = document.getElementById('input-konteks').value.trim();
+
+            if (!cpText || cpText.length < 15) {
+                showSnackbar("Harap masukkan teks Capaian Pembelajaran (CP) yang valid.", true);
+                return;
+            }
+            if (targetJP < 2) {
+                showSnackbar("Alokasi Jam Pelajaran minimal 2 JP.", true);
+                return;
+            }
+
+            document.getElementById('loading-overlay').classList.remove('hidden');
+
+            const systemPrompt = `Anda adalah pakar kurikulum PJOK (Pendidikan Jasmani, Olahraga, dan Kesehatan) di Indonesia yang sangat menguasai Kurikulum Merdeka (Panduan Pembelajaran dan Asesmen Kemendikbudristek).
+Tugas Anda adalah menganalisis teks Capaian Pembelajaran (CP) yang diberikan guru, membedahnya menjadi kompetensi (kata kerja operasional) dan lingkup materi PJOK, merumuskan Tujuan Pembelajaran (TP) yang operasional dan terukur, lalu menyusunnya menjadi Alur Tujuan Pembelajaran (ATP) yang logis dari tahap pengenalan/sederhana menuju penerapan/kompleks dengan total alokasi waktu yang TEPAT SAMA dengan target JP yang diminta guru.`;
+
+            const userQuery = `Analisis Capaian Pembelajaran (CP) PJOK berikut:
+- Fase: ${fase}
+- Target Kelas: ${kelas}
+- Elemen: ${elemen}
+- Periode Pembelajaran: ${periode}
+- Total Target Alokasi Waktu: ${targetJP} JP (PENTING: Jumlah total estimasiJP seluruh tahapan pada alurATP HARUS berjumlah tepat ${targetJP} JP)
+- Teks CP: "${cpText}"
+${konteks ? `- Konteks Sekolah / Fokus Materi Tambahan: "${konteks}"` : ''}
+
+Buatkan hasil analisis lengkap dalam format JSON yang terstruktur:
+1. kompetensi: daftar kata kerja operasional utama dari CP.
+2. lingkupMateri: daftar konten/materi pokok PJOK yang relevan dengan fase dan konteks.
+3. daftarTP: 4 hingga 6 rumusan Tujuan Pembelajaran (TP) dengan kode (misal: ${fase.replace(' ', '')}.${elemen.substring(0,2).toUpperCase()}.1), rumusan kalimat TP yang jelas, dimensi Profil Pelajar Pancasila yang relevan, dan rekomendasi aktivitas/asesmen singkat.
+4. alurATP: susunan alur dari TP tersebut yang sudah diurutkan secara pedagogis (tahap 1 sampai selesai), lengkap dengan estimasi alokasi waktu dalam Jam Pelajaran (estimasiJP) yang jika dijumlahkan hasilnya tepat ${targetJP} JP, materiPokok, dan rasionalAlur.`;
+
+            const payload = {
+                contents: [{ parts: [{ text: userQuery }] }],
+                systemInstruction: {
+                    parts: [{ text: systemPrompt }]
+                },
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    responseSchema: {
+                        type: "OBJECT",
+                        properties: {
+                            kompetensi: {
+                                type: "ARRAY",
+                                items: { type: "STRING" }
+                            },
+                            lingkupMateri: {
+                                type: "ARRAY",
+                                items: { type: "STRING" }
+                            },
+                            daftarTP: {
+                                type: "ARRAY",
+                                items: {
+                                    type: "OBJECT",
+                                    properties: {
+                                        kode: { type: "STRING" },
+                                        rumusan: { type: "STRING" },
+                                        profilPelajar: { type: "STRING" },
+                                        aktivitasUtama: { type: "STRING" }
+                                    },
+                                    required: ["kode", "rumusan", "profilPelajar", "aktivitasUtama"]
+                                }
+                            },
+                            alurATP: {
+                                type: "ARRAY",
+                                items: {
+                                    type: "OBJECT",
+                                    properties: {
+                                        urutan: { type: "INTEGER" },
+                                        kodeTP: { type: "STRING" },
+                                        rumusanTP: { type: "STRING" },
+                                        estimasiJP: { type: "INTEGER" },
+                                        materiPokok: { type: "STRING" },
+                                        rasionalAlur: { type: "STRING" }
+                                    },
+                                    required: ["urutan", "kodeTP", "rumusanTP", "estimasiJP", "materiPokok", "rasionalAlur"]
+                                }
+                            }
+                        },
+                        required: ["kompetensi", "lingkupMateri", "daftarTP", "alurATP"]
+                    }
+                }
+            };
+
+            const apiKey = "";
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+            let attempt = 0;
+            const maxRetries = 4;
+            let success = false;
+
+            while (attempt < maxRetries && !success) {
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+
+                    const result = await response.json();
+                    const rawText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+
+                    if (rawText) {
+                        const parsedData = JSON.parse(rawText);
+                        currentResult = {
+                            id: Date.now(),
+                            tanggal: new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }),
+                            fase,
+                            kelas,
+                            elemen,
+                            periode,
+                            targetJP,
+                            cpText,
+                            data: parsedData
+                        };
+                        renderAnalysisResults(currentResult);
+                        success = true;
+                        document.getElementById('loading-overlay').classList.add('hidden');
+                        document.getElementById('dot-atp').classList.remove('hidden');
+                        switchTab('tp');
+                        showSnackbar("Analisis CP, TP & ATP berhasil disusun!");
+                    } else {
+                        throw new Error("Struktur respons kosong.");
+                    }
+                } catch (err) {
+                    attempt++;
+                    if (attempt >= maxRetries) {
+                        document.getElementById('loading-overlay').classList.add('hidden');
+                        showSnackbar("Gagal menghubungi server AI. Silakan coba lagi.", true);
+                    } else {
+                        const delay = Math.pow(2, attempt - 1) * 1000;
+                        await new Promise(res => setTimeout(res, delay));
+                    }
+                }
+            }
+        }
+
+        // ================= RENDER RESULTS & EDITABLE JP =================
+        function renderAnalysisResults(item) {
+            const { fase, kelas, elemen, periode, data } = item;
+
+            // Update Badges
+            document.getElementById('badge-fase-elemen').textContent = `${fase} • ${elemen}`;
+            document.getElementById('badge-kelas').textContent = `Target: ${kelas} (${periode || 'Semester'})`;
+
+            // Render Kompetensi Chips
+            const kompContainer = document.getElementById('list-kompetensi');
+            kompContainer.innerHTML = data.kompetensi.map(k => 
+                `<span class="bg-white text-blue-800 border border-blue-200 text-xs font-semibold px-2.5 py-1 rounded-lg shadow-2xs">${escapeHTML(k)}</span>`
+            ).join('');
+
+            // Render Materi Chips
+            const matContainer = document.getElementById('list-materi');
+            matContainer.innerHTML = data.lingkupMateri.map(m => 
+                `<span class="bg-white text-purple-800 border border-purple-200 text-xs font-semibold px-2.5 py-1 rounded-lg shadow-2xs">${escapeHTML(m)}</span>`
+            ).join('');
+
+            // Render TP List
+            const tpContainer = document.getElementById('list-tp');
+            document.getElementById('tp-count-badge').textContent = `${data.daftarTP.length} TP`;
+            tpContainer.innerHTML = data.daftarTP.map((tp) => `
+                <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 space-y-2.5 relative overflow-hidden">
+                    <div class="flex items-center justify-between">
+                        <span class="bg-sport-100 text-sport-700 font-display font-bold text-xs px-2.5 py-1 rounded-lg">${escapeHTML(tp.kode)}</span>
+                        <span class="text-[11px] font-medium text-slate-400 flex items-center gap-1">
+                            <i data-lucide="award" class="w-3.5 h-3.5 text-amber-500"></i> ${escapeHTML(tp.profilPelajar)}
+                        </span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-800 font-medium leading-relaxed">
+                        ${escapeHTML(tp.rumusan)}
+                    </p>
+                    <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-100 flex items-start gap-2">
+                        <i data-lucide="footprints" class="w-4 h-4 text-sport-600 shrink-0 mt-0.5"></i>
+                        <div class="text-[11px] text-slate-600">
+                            <span class="font-semibold text-slate-700">Ide Aktivitas PJOK:</span> ${escapeHTML(tp.aktivitasUtama)}
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+
+            // Render ATP Timeline with Editable JP
+            renderATPTimeline();
+
+            // Toggle empty vs content states
+            document.getElementById('tp-empty-state').classList.add('hidden');
+            document.getElementById('tp-content-container').classList.remove('hidden');
+            document.getElementById('atp-empty-state').classList.add('hidden');
+            document.getElementById('atp-content-container').classList.remove('hidden');
+
+            lucide.createIcons();
+        }
+
+        function renderATPTimeline() {
+            if (!currentResult) return;
+            const steps = currentResult.data.alurATP;
+            let totalJP = 0;
+
+            const atpTimeline = document.getElementById('atp-timeline');
+            atpTimeline.innerHTML = steps.map((step, index) => {
+                const jpVal = Number(step.estimasiJP || 0);
+                totalJP += jpVal;
+                return `
+                <div class="relative">
+                    <!-- Step Circle Indicator -->
+                    <div class="absolute -left-[33px] top-0 w-6 h-6 rounded-full bg-sport-600 text-white font-display font-bold text-xs flex items-center justify-center ring-4 ring-white shadow-xs">
+                        ${step.urutan || index + 1}
+                    </div>
+                    <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200/80 space-y-2">
+                        <div class="flex items-center justify-between flex-wrap gap-1.5">
+                            <span class="text-xs font-bold text-sport-700 bg-sport-100/80 px-2 py-0.5 rounded-md">${escapeHTML(step.kodeTP)}</span>
+                            <!-- Editable JP Control -->
+                            <div class="flex items-center gap-1 bg-white border border-slate-200 rounded-full px-2 py-0.5 shadow-2xs">
+                                <i data-lucide="clock" class="w-3 h-3 text-amber-500"></i>
+                                <input type="number" min="1" max="100" value="${jpVal}" onchange="updateStepJP(${index}, this.value)" class="w-10 text-center text-xs font-bold text-slate-800 focus:outline-none focus:text-sport-600" aria-label="Edit JP">
+                                <span class="text-[11px] font-bold text-slate-500">JP</span>
+                            </div>
+                        </div>
+                        <div class="text-[11px] font-semibold text-emerald-700 uppercase tracking-wide">
+                            Materi: ${escapeHTML(step.materiPokok)}
+                        </div>
+                        <p class="text-xs text-slate-800 leading-relaxed font-medium">
+                            ${escapeHTML(step.rumusanTP)}
+                        </p>
+                        <div class="text-[11px] text-slate-500 italic border-t border-slate-200/70 pt-2 flex items-start gap-1.5">
+                            <i data-lucide="git-commit" class="w-3.5 h-3.5 text-slate-400 shrink-0 mt-0.5"></i>
+                            <span>${escapeHTML(step.rasionalAlur)}</span>
+                        </div>
+                    </div>
+                </div>
+                `;
+            }).join('');
+
+            document.getElementById('total-jp').textContent = `${totalJP} JP`;
+            document.getElementById('total-tahap').textContent = `${steps.length} Tahap`;
+            lucide.createIcons();
+        }
+
+        function updateStepJP(index, newValue) {
+            if (!currentResult) return;
+            const parsed = Math.max(1, parseInt(newValue, 10) || 1);
+            currentResult.data.alurATP[index].estimasiJP = parsed;
+            renderATPTimeline();
+            showSnackbar(`Alokasi tahap ${index + 1} diubah menjadi ${parsed} JP`);
+        }
+
+        // ================= PRINT OFFICIAL DOCUMENT (CP, TP, ATP & JP) =================
+        function buildOfficialKopHTML(user) {
+            // If user uploaded their own scanned Kop image, render it directly
+            if (user.customKopDataUrl) {
+                return `
+                    <div style="margin-bottom: 14px; text-align: center;">
+                        <img src="${user.customKopDataUrl}" alt="Kop Surat Resmi" style="width: 100%; max-height: 155px; object-fit: contain; display: block; margin: 0 auto;" />
+                    </div>
+                `;
+            }
+
+            // Built-in Official Vector Logo & Kop matching KOP.jpg (UPTD SDN 9 Rasau Jaya - Kab. Kubu Raya)
+            const kubuRayaEmblemSVG = `
+                <svg width="68" height="82" viewBox="0 0 120 145" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Shield Outline -->
+                    <path d="M12,18 Q60,6 108,18 L104,88 Q98,122 60,138 Q22,122 16,88 Z" fill="#5ec2f0" stroke="#1e293b" stroke-width="3"/>
+                    <!-- Top Banner -->
+                    <path d="M24,22 Q60,14 96,22 L93,34 Q60,26 27,34 Z" fill="#0284c7" stroke="#1e293b" stroke-width="1.5"/>
+                    <text x="60" y="29" font-family="Arial, sans-serif" font-size="7.5" font-weight="bold" fill="#ffffff" text-anchor="middle">KUBU RAYA</text>
+                    <!-- Padi & Kapas Wreath -->
+                    <path d="M32,96 Q20,68 35,42" fill="none" stroke="#facc15" stroke-width="4" stroke-linecap="round"/>
+                    <path d="M88,96 Q100,68 85,42" fill="none" stroke="#22c55e" stroke-width="4" stroke-linecap="round"/>
+                    <!-- Inner Red & White Emblem -->
+                    <circle cx="60" cy="68" r="24" fill="#dc2626" stroke="#facc15" stroke-width="2.5"/>
+                    <!-- Golden Star -->
+                    <polygon points="60,36 63,43 70,43 64,47 66,54 60,50 54,54 56,47 50,43 57,43" fill="#facc15"/>
+                    <!-- White Monument / Tugu -->
+                    <rect x="55" y="54" width="10" height="26" fill="#ffffff"/>
+                    <polygon points="52,80 68,80 72,88 48,88" fill="#ffffff"/>
+                    <!-- Waves -->
+                    <path d="M34,96 Q47,91 60,96 T86,96" fill="none" stroke="#ffffff" stroke-width="2.5"/>
+                    <path d="M38,103 Q49,98 60,103 T82,103" fill="none" stroke="#ffffff" stroke-width="2.5"/>
+                    <!-- Bottom Ribbon -->
+                    <path d="M28,110 Q60,120 92,110 L88,120 Q60,129 32,120 Z" fill="#ffffff" stroke="#1e293b" stroke-width="1.5"/>
+                    <text x="60" y="118" font-family="Arial, sans-serif" font-size="6.5" font-weight="bold" fill="#0f172a" text-anchor="middle">BERSATU MAJU</text>
+                </svg>
+            `;
+
+            const alamatParts = (user.alamat || "Jl. Bintang Mas Desa Rasau Jaya Umum, Kode Pos: 78382").split(',');
+            const jalanText = alamatParts[0] ? alamatParts[0].trim() : "Jl. Bintang Mas Desa Rasau Jaya Umum";
+            const kodePosText = alamatParts[1] ? alamatParts[1].trim() : "Kode Pos: 78382";
+
+            return `
+                <div style="margin-bottom: 14px; font-family: 'Times New Roman', Times, serif; color: #000000;">
+                    <table style="width: 100%; border: none !important; margin: 0 !important;">
+                        <tr>
+                            <td style="border: none !important; width: 15%; text-align: center; vertical-align: middle !important; padding: 0 4px !important;">
+                                ${kubuRayaEmblemSVG}
+                            </td>
+                            <td style="border: none !important; width: 85%; text-align: center; vertical-align: middle !important; padding: 0 4px !important; line-height: 1.25;">
+                                <div style="font-size: 13pt; font-weight: bold; text-transform: uppercase;">${escapeHTML(user.pemkab || 'PEMERINTAH KABUPATEN KUBU RAYA')}</div>
+                                <div style="font-size: 13pt; font-weight: bold; text-transform: uppercase;">${escapeHTML(user.dinas || 'DINAS PENDIDIKAN DAN KEBUDAYAAN')}</div>
+                                <div style="font-size: 11.5pt; font-weight: bold; text-transform: uppercase;">${escapeHTML(user.korwil || 'KORWIL BIDANG PENDIDIKAN KECAMATAN RASAU JAYA')}</div>
+                                <div style="font-size: 14pt; font-weight: bold; text-transform: uppercase; letter-spacing: 0.3px;">${escapeHTML(user.sekolah || 'UPTD SEKOLAH DASAR NEGERI 9 RASAU JAYA')}</div>
+                                <div style="font-size: 10pt; font-weight: normal;">${escapeHTML(jalanText)}</div>
+                                <div style="font-size: 10pt; font-weight: normal;">${escapeHTML(kodePosText)}</div>
+                                <div style="font-size: 10pt; font-style: italic;">${escapeHTML(user.emailSekolah || 'sdn9raja@gmail.com')}</div>
+                            </td>
+                        </tr>
+                    </table>
+                    <div style="display: flex; justify-content: space-between; font-size: 9.5pt; font-weight: bold; padding: 4px 12px 3px 12px;">
+                        <span>NPSN : ${escapeHTML(user.npsn || '30101478')}</span>
+                        <span>NSS: ${escapeHTML(user.nss || '101131208009')}</span>
+                    </div>
+                    <div style="border-top: 2.5px solid #000000; border-bottom: 1px solid #000000; height: 2px; width: 100%;"></div>
+                </div>
+            `;
+        }
+
+        function printOfficialDocument() {
+            if (!currentResult) {
+                showSnackbar("Belum ada data CP, TP & ATP untuk dicetak.", true);
+                return;
+            }
+
+            // Ensure latest inputs from ATP signatory card are synced
+            syncSignatoryFromATP();
+
+            const user = currentUser || {
+                pemkab: "PEMERINTAH KABUPATEN KUBU RAYA",
+                dinas: "DINAS PENDIDIKAN DAN KEBUDAYAAN",
+                korwil: "KORWIL BIDANG PENDIDIKAN KECAMATAN RASAU JAYA",
+                sekolah: "UPTD SEKOLAH DASAR NEGERI 9 RASAU JAYA",
+                alamat: "Jl. Bintang Mas Desa Rasau Jaya Umum, Kode Pos: 78382",
+                emailSekolah: "sdn9raja@gmail.com",
+                npsn: "30101478",
+                nss: "101131208009",
+                nama: "Guru Mata Pelajaran PJOK",
+                nip: "-",
+                kepsek: "Kepala Sekolah",
+                nipKepsek: "-",
+                kota: "Rasau Jaya",
+                tahunAjaran: "2026/2027"
+            };
+
+            const { fase, kelas, elemen, periode, cpText, data, tanggal } = currentResult;
+            let totalJP = 0;
+            data.alurATP.forEach(s => totalJP += Number(s.estimasiJP || 0));
+
+            const printArea = document.getElementById('print-area');
+            printArea.innerHTML = `
+                ${buildOfficialKopHTML(user)}
+
+                <div style="text-align: center; margin-bottom: 14px;">
+                    <h2 style="margin: 0; font-size: 12pt; text-transform: uppercase; font-weight: bold;">PERANGKAT AJAR KURIKULUM MERDEKA</h2>
+                    <h3 style="margin: 3px 0 0 0; font-size: 11pt; font-weight: bold;">CAPAIAN PEMBELAJARAN (CP), TUJUAN PEMBELAJARAN (TP), DAN ALUR TUJUAN PEMBELAJARAN (ATP)</h3>
+                </div>
+
+                <!-- IDENTITAS MATA PELAJARAN -->
+                <table style="margin-bottom: 14px; border: none !important;">
+                    <tr>
+                        <td style="border: none !important; width: 22%; padding: 2px 4px !important;"><strong>Mata Pelajaran</strong></td>
+                        <td style="border: none !important; width: 32%; padding: 2px 4px !important;">: Pendidikan Jasmani, Olahraga & Kesehatan</td>
+                        <td style="border: none !important; width: 18%; padding: 2px 4px !important;"><strong>Fase / Kelas</strong></td>
+                        <td style="border: none !important; width: 28%; padding: 2px 4px !important;">: ${escapeHTML(fase)} / ${escapeHTML(kelas)}</td>
+                    </tr>
+                    <tr>
+                        <td style="border: none !important; padding: 2px 4px !important;"><strong>Elemen CP</strong></td>
+                        <td style="border: none !important; padding: 2px 4px !important;">: ${escapeHTML(elemen)}</td>
+                        <td style="border: none !important; padding: 2px 4px !important;"><strong>Periode / TA</strong></td>
+                        <td style="border: none !important; padding: 2px 4px !important;">: ${escapeHTML(periode || 'Semester')} (${escapeHTML(user.tahunAjaran || '2026/2027')})</td>
+                    </tr>
+                    <tr>
+                        <td style="border: none !important; padding: 2px 4px !important;"><strong>Nama Guru</strong></td>
+                        <td style="border: none !important; padding: 2px 4px !important;">: ${escapeHTML(user.nama || '-')}</td>
+                        <td style="border: none !important; padding: 2px 4px !important;"><strong>Total Alokasi</strong></td>
+                        <td style="border: none !important; padding: 2px 4px !important;">: <strong>${totalJP} Jam Pelajaran (JP)</strong></td>
+                    </tr>
+                </table>
+
+                <!-- BAGIAN A: CAPAIAN PEMBELAJARAN & ANALISIS -->
+                <h4 style="margin: 10px 0 5px 0; font-size: 11pt;">A. CAPAIAN PEMBELAJARAN (CP) & HASIL ANALISIS</h4>
+                <table style="margin-bottom: 14px;">
+                    <thead>
+                        <tr>
+                            <th style="width: 45%;">Rumusan Capaian Pembelajaran (CP)</th>
+                            <th style="width: 25%;">Kompetensi (Kata Kerja)</th>
+                            <th style="width: 30%;">Lingkup Materi / Konten PJOK</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td style="text-align: justify;">${escapeHTML(cpText)}</td>
+                            <td>
+                                <ul style="margin: 0; padding-left: 16px;">
+                                    ${data.kompetensi.map(k => `<li>${escapeHTML(k)}</li>`).join('')}
+                                </ul>
+                            </td>
+                            <td>
+                                <ul style="margin: 0; padding-left: 16px;">
+                                    ${data.lingkupMateri.map(m => `<li>${escapeHTML(m)}</li>`).join('')}
+                                </ul>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <!-- BAGIAN B: TUJUAN PEMBELAJARAN (TP) -->
+                <h4 style="margin: 10px 0 5px 0; font-size: 11pt;">B. RUMUSAN TUJUAN PEMBELAJARAN (TP)</h4>
+                <table style="margin-bottom: 14px;">
+                    <thead>
+                        <tr>
+                            <th style="width: 12%; text-align: center;">Kode TP</th>
+                            <th style="width: 48%;">Rumusan Tujuan Pembelajaran</th>
+                            <th style="width: 20%;">Profil Pelajar Pancasila</th>
+                            <th style="width: 20%;">Rekomendasi Aktivitas</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${data.daftarTP.map(tp => `
+                            <tr>
+                                <td style="text-align: center; font-weight: bold;">${escapeHTML(tp.kode)}</td>
+                                <td>${escapeHTML(tp.rumusan)}</td>
+                                <td>${escapeHTML(tp.profilPelajar)}</td>
+                                <td>${escapeHTML(tp.aktivitasUtama)}</td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+
+                <!-- BAGIAN C: ALUR TUJUAN PEMBELAJARAN (ATP) & ALOKASI WAKTU -->
+                <h4 style="margin: 10px 0 5px 0; font-size: 11pt;">C. ALUR TUJUAN PEMBELAJARAN (ATP) & ALOKASI WAKTU</h4>
+                <table style="margin-bottom: 18px;">
+                    <thead>
+                        <tr>
+                            <th style="width: 8%; text-align: center;">Alur</th>
+                            <th style="width: 12%; text-align: center;">Kode TP</th>
+                            <th style="width: 20%;">Materi Pokok</th>
+                            <th style="width: 48%;">Alur Tujuan Pembelajaran & Rasional Pedagogis</th>
+                            <th style="width: 12%; text-align: center;">Alokasi Waktu</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${data.alurATP.map((step, idx) => `
+                            <tr>
+                                <td style="text-align: center; font-weight: bold;">${step.urutan || idx + 1}</td>
+                                <td style="text-align: center; font-weight: bold;">${escapeHTML(step.kodeTP)}</td>
+                                <td>${escapeHTML(step.materiPokok)}</td>
+                                <td>
+                                    <div>${escapeHTML(step.rumusanTP)}</div>
+                                    <div style="font-size: 9.5pt; font-style: italic; color: #333; margin-top: 4px;">Catatan Alur: ${escapeHTML(step.rasionalAlur)}</div>
+                                </td>
+                                <td style="text-align: center; font-weight: bold;">${step.estimasiJP} JP</td>
+                            </tr>
+                        `).join('')}
+                        <tr>
+                            <td colspan="4" style="text-align: right; font-weight: bold; background-color: #f1f5f9;">TOTAL ALOKASI WAKTU (${escapeHTML(periode || 'SEMESTER')})</td>
+                            <td style="text-align: center; font-weight: bold; background-color: #f1f5f9;">${totalJP} JP</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <!-- KOLOM PENGESAHAN / TANDA TANGAN -->
+                <table style="border: none !important; margin-top: 20px; page-break-inside: avoid;">
+                    <tr>
+                        <td style="border: none !important; width: 50%; text-align: center; padding-top: 6px !important;">
+                            Mengetahui,<br>
+                            Kepala ${escapeHTML(user.sekolah || 'Sekolah')}<br><br><br><br>
+                            <strong><u>${escapeHTML(user.kepsek || '........................................')}</u></strong><br>
+                            NIP. ${escapeHTML(user.nipKepsek || '........................................')}
+                        </td>
+                        <td style="border: none !important; width: 50%; text-align: center; padding-top: 6px !important;">
+                            ${escapeHTML(user.kota || 'Rasau Jaya')}, ${escapeHTML(tanggal)}<br>
+                            Guru Mata Pelajaran PJOK<br><br><br><br>
+                            <strong><u>${escapeHTML(user.nama || '........................................')}</u></strong><br>
+                            NIP. ${escapeHTML(user.nip || '........................................')}
+                        </td>
+                    </tr>
+                </table>
+            `;
+
+            setTimeout(() => {
+                window.print();
+            }, 150);
+        }
+
+        // ================= HISTORY MANAGEMENT (PER USER) =================
+        function saveToHistory() {
+            if (!currentResult || !currentUser) return;
+            const historyKey = `pjok_history_${currentUser.email}`;
+            const exists = savedHistory.some(h => h.id === currentResult.id);
+            if (exists) {
+                savedHistory = savedHistory.map(h => h.id === currentResult.id ? currentResult : h);
+                localStorage.setItem(historyKey, JSON.stringify(savedHistory));
+                renderHistory();
+                showSnackbar("Perubahan perangkat ajar diperbarui!");
+                return;
+            }
+            savedHistory.unshift(currentResult);
+            if (savedHistory.length > 15) savedHistory.pop();
+            localStorage.setItem(historyKey, JSON.stringify(savedHistory));
+            renderHistory();
+            showSnackbar("Berhasil disimpan ke Riwayat perangkat ajar!");
+        }
+
+        function renderHistory() {
+            const section = document.getElementById('history-section');
+            const list = document.getElementById('history-list');
+            if (savedHistory.length === 0) {
+                section.classList.add('hidden');
+                return;
+            }
+            section.classList.remove('hidden');
+            list.innerHTML = savedHistory.map(item => {
+                let totalJP = 0;
+                item.data.alurATP.forEach(s => totalJP += Number(s.estimasiJP || 0));
+                return `
+                <div class="bg-white p-3 rounded-xl border border-slate-200 flex items-center justify-between gap-2 shadow-2xs">
+                    <button onclick="loadHistoryItem(${item.id})" class="text-left flex-1 min-w-0">
+                        <div class="text-xs font-bold text-slate-800 truncate">${escapeHTML(item.fase)} • ${escapeHTML(item.elemen)}</div>
+                        <div class="text-[11px] text-slate-500 truncate">${escapeHTML(item.kelas)} • ${totalJP} JP • ${item.tanggal}</div>
+                    </button>
+                    <button onclick="deleteHistoryItem(${item.id})" class="p-1.5 text-slate-400 hover:text-rose-500 rounded-lg" aria-label="Hapus">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                    </button>
+                </div>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        function loadHistoryItem(id) {
+            const item = savedHistory.find(h => h.id === id);
+            if (item) {
+                currentResult = item;
+                document.getElementById('select-fase').value = item.fase;
+                loadPresetCP();
+                document.getElementById('select-kelas').value = item.kelas;
+                document.getElementById('select-elemen').value = item.elemen;
+                if (item.targetJP) document.getElementById('input-target-jp').value = item.targetJP;
+                if (item.periode) document.getElementById('select-periode').value = item.periode;
+                document.getElementById('input-cp').value = item.cpText;
+                renderAnalysisResults(item);
+                switchTab('tp');
+                showSnackbar("Memuat perangkat ajar tersimpan");
+            }
+        }
+
+        function deleteHistoryItem(id) {
+            if (!currentUser) return;
+            const historyKey = `pjok_history_${currentUser.email}`;
+            savedHistory = savedHistory.filter(h => h.id !== id);
+            localStorage.setItem(historyKey, JSON.stringify(savedHistory));
+            renderHistory();
+            showSnackbar("Riwayat dihapus");
+        }
+
+        // ================= TEXT EXPORT & CLIPBOARD =================
+        function formatATPPlainText() {
+            if (!currentResult) return "";
+            const { fase, kelas, elemen, periode, cpText, data } = currentResult;
+            const user = currentUser || { nama: "Guru PJOK", sekolah: "Satuan Pendidikan", tahunAjaran: "2026/2027" };
+            let text = `PERANGKAT AJAR KURIKULUM MERDEKA - PJOK\n`;
+            text += `==================================================\n`;
+            text += `Sekolah      : ${user.sekolah}\n`;
+            text += `Guru PJOK    : ${user.nama}\n`;
+            text += `Fase / Kelas : ${fase} / ${kelas} (${periode || 'Semester'})\n`;
+            text += `Elemen       : ${elemen}\n\n`;
+            text += `CAPAIAN PEMBELAJARAN (CP):\n"${cpText}"\n\n`;
+            text += `ANALISIS CP:\n`;
+            text += `- Kompetensi : ${data.kompetensi.join(', ')}\n`;
+            text += `- Materi     : ${data.lingkupMateri.join(', ')}\n\n`;
+            text += `TUJUAN PEMBELAJARAN (TP):\n`;
+            data.daftarTP.forEach(tp => {
+                text += `[${tp.kode}] ${tp.rumusan}\n`;
+                text += `   * Profil Pelajar Pancasila: ${tp.profilPelajar}\n`;
+                text += `   * Aktivitas Utama: ${tp.aktivitasUtama}\n\n`;
+            });
+            text += `ALUR TUJUAN PEMBELAJARAN (ATP):\n`;
+            let totalJP = 0;
+            data.alurATP.forEach(step => {
+                totalJP += Number(step.estimasiJP || 0);
+                text += `Tahap ${step.urutan} (${step.kodeTP} - ${step.estimasiJP} JP) | Materi: ${step.materiPokok}\n`;
+                text += `TP: ${step.rumusanTP}\n`;
+                text += `Rasional Alur: ${step.rasionalAlur}\n`;
+                text += `--------------------------------------------------\n`;
+            });
+            text += `TOTAL ALOKASI WAKTU: ${totalJP} JP\n`;
+            return text;
+        }
+
+        function copyATPToClipboard() {
+            const text = formatATPPlainText();
+            if (!text) return;
+
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showSnackbar("Seluruh dokumen TP & ATP berhasil disalin!");
+            } catch (err) {
+                showSnackbar("Gagal menyalin teks.", true);
+            }
+            document.body.removeChild(textarea);
+        }
+
+        function downloadATPText() {
+            const text = formatATPPlainText();
+            if (!text) return;
+
+            const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            const cleanFase = currentResult.fase.replace(/\s+/g, '_');
+            a.href = url;
+            a.download = `ATP_PJOK_${cleanFase}_${Date.now()}.txt`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showSnackbar("File dokumen ATP berhasil diunduh!");
+        }
+
+        function escapeHTML(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+    </script>
+</body>
+</html>
